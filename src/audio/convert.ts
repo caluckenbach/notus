@@ -52,7 +52,3 @@ export async function convertVoiceToWav(
 	logger.info({ outputPath }, "Voice converted to WAV")
 	return outputPath
 }
-
-export function getJobDirFromWavPath(wavPath: string): string {
-	return join(wavPath, "..")
-}

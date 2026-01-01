@@ -2,14 +2,11 @@ import { Bot } from "grammy"
 import type { Config } from "../config"
 import { logger } from "../logger"
 
-export type MessageHandler = (userId: number, text: string, updateId: number) => Promise<string>
-export type VoiceHandler = (userId: number, fileId: string, updateId: number) => Promise<string>
-
 export function createBot(
 	config: Config,
 	handlers: {
-		onText: MessageHandler
-		onVoice: VoiceHandler
+		onText: (userId: number, text: string, updateId: number) => Promise<string>
+		onVoice: (userId: number, fileId: string, updateId: number) => Promise<string>
 	},
 ): Bot {
 	const bot = new Bot(config.telegramBotToken)

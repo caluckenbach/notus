@@ -3,7 +3,12 @@ import { convertVoiceToWav } from "./audio/convert"
 import { loadConfig } from "./config"
 import { logger } from "./logger"
 import { createBackup, ensureNoteExists } from "./note"
-import { ClarificationState } from "./state/clarify"
+import {
+	clearPendingClarification,
+	getPendingClarification,
+	initClarifyState,
+	setPendingClarification,
+} from "./state/clarify"
 import { transcribeAudio } from "./stt/cartesia"
 import { createBot, downloadVoiceFile } from "./telegram/bot"
 
@@ -17,8 +22,7 @@ async function main() {
 	await ensureNoteExists(config.notePath)
 
 	// Initialize clarification state
-	const clarifyState = new ClarificationState(config.stateFile)
-	await clarifyState.load()
+	await initClarifyState(config.stateFile)
 
 	// Process a message through the agent
 	async function processMessage(text: string, updateId: number): Promise<string> {
@@ -26,10 +30,10 @@ async function main() {
 		let clarificationContext: string | undefined
 
 		// Check if we're awaiting clarification
-		const pending = clarifyState.getPending()
+		const pending = getPendingClarification()
 		if (pending) {
 			clarificationContext = pending.originalInput
-			await clarifyState.clear()
+			await clearPendingClarification()
 		}
 
 		// Create backup before running agent (it might modify the note)
@@ -44,7 +48,7 @@ async function main() {
 		})
 
 		if (result.type === "question") {
-			await clarifyState.setPending(clarificationContext ?? text, result.text)
+			await setPendingClarification(clarificationContext ?? text, result.text)
 			return result.text
 		}
 
